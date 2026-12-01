@@ -8,15 +8,18 @@ import vn.rikkei.cinemabox.common.ResourceNotFoundException;
 @Transactional(readOnly = true)
 public class RoomService {
 
+    private final RoomRepository roomRepository;
     private final ShowtimeRepository showtimeRepository;
 
-    public RoomService(ShowtimeRepository showtimeRepository) {
+    public RoomService(RoomRepository roomRepository, ShowtimeRepository showtimeRepository) {
+        this.roomRepository = roomRepository;
         this.showtimeRepository = showtimeRepository;
     }
 
     public RoomResponse getById(Long id) {
-        Showtime showtime = showtimeRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy suất chiếu id=" + id));
-        return RoomResponse.from(showtime);
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phòng chiếu id=" + id));
+        long showtimeCount = showtimeRepository.countByRoomId(room.getId());
+        return RoomResponse.from(room, showtimeCount);
     }
 }
